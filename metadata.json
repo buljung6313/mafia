@@ -1,0 +1,6 @@
+{
+  "name": "Shadow Syndicate — 실시간 멀티플레이어 마피아",
+  "description": "Firebase 기반 실시간 멀티플레이어 마피아 추리 게임. 비밀 직업 배정, 밤 행동, 실시간 채팅, 투표 및 서버 검증 로직을 지원합니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

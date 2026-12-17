@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player session profile storing nickname and active room pointer for page refresh and reconnect recovery.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "activeRoomId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "activeRoomId", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Multiplayer Mafia game room state.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[0-9]{6}$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "phase": { "type": "string", "enum": ["lobby", "role_reveal", "night", "day", "vote", "result"] },
+        "round": { "type": "number" },
+        "phaseEndsAt": { "type": "number" },
+        "playerIds": { "type": "array" },
+        "playerCount": { "type": "number" },
+        "settings": { "type": "object" },
+        "lastSummary": { "type": "object" },
+        "winner": { "type": "string", "enum": ["mafia", "citizen", "none"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomCode", "hostId", "status", "phase", "round", "phaseEndsAt", "playerIds", "playerCount", "settings", "winner", "createdAt", "updatedAt"]
+    },
+    "RoomCode": {
+      "title": "RoomCode",
+      "description": "Lookup index mapping 6-digit room codes to roomId.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[0-9]{6}$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "roomId", "hostId", "createdAt"]
+    },
+    "PublicPlayer": {
+      "title": "PublicPlayer",
+      "description": "Publicly visible player status in a room without secret role or team.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isAlive": { "type": "boolean" },
+        "isConnected": { "type": "boolean" },
+        "isHost": { "type": "boolean" },
+        "hasActed": { "type": "boolean" },
+        "lastReaction": { "type": "string", "maxLength": 16 },
+        "lastReactionAt": { "type": "number" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "roomId", "isAlive", "isConnected", "isHost", "hasActed", "joinedAt", "lastSeen"]
+    },
+    "PlayerSecret": {
+      "title": "PlayerSecret",
+      "description": "Strictly private player role, team, and police investigation dossier readable only by the player.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["mafia", "police", "doctor", "citizen"] },
+        "team": { "type": "string", "enum": ["mafia", "citizen"] },
+        "fellowMafia": { "type": "array" },
+        "investigations": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "roomId", "role", "team", "fellowMafia", "investigations", "updatedAt"]
+    },
+    "GameAction": {
+      "title": "GameAction",
+      "description": "Night abilities and day votes keyed deterministically by round, phase, and playerId.",
+      "type": "object",
+      "properties": {
+        "actionId": { "type": "string", "minLength": 3, "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actionType": { "type": "string", "enum": ["mafia_kill", "police_check", "doctor_heal", "vote", "skip_vote"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "round": { "type": "number" },
+        "phase": { "type": "string", "enum": ["night", "vote"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionId", "roomId", "playerId", "actionType", "targetId", "round", "phase", "createdAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Real-time room chat or system event message.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderNickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "channel": { "type": "string", "enum": ["public", "system", "dead"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "roomId", "senderId", "senderNickname", "text", "channel", "createdAt"]
+    },
+    "MafiaMessage": {
+      "title": "MafiaMessage",
+      "description": "Secret Mafia-only night chat message.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderNickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "roomId", "senderId", "senderNickname", "text", "createdAt"]
+    },
+    "GameResult": {
+      "title": "GameResult",
+      "description": "Immutable final match outcome and full role reveal created only when game finishes.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[0-9]{6}$" },
+        "winner": { "type": "string", "enum": ["mafia", "citizen"] },
+        "roundsPlayed": { "type": "number" },
+        "playerResults": { "type": "array" },
+        "timeline": { "type": "array" },
+        "participantIds": { "type": "array" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomCode", "winner", "roundsPlayed", "playerResults", "timeline", "participantIds", "endedAt"]
+    },
+    "HostRoster": {
+      "title": "HostRoster",
+      "description": "Host-only coordinator roster used when running client-transaction mode without deployed Cloud Functions.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchNumber": { "type": "number" },
+        "roles": { "type": "object" },
+        "timeline": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docId", "roomId", "matchNumber", "roles", "timeline", "updatedAt"]
+    },
+    "PoliceIntel": {
+      "title": "PoliceIntel",
+      "description": "Private investigation result delivered only to the investigating police player.",
+      "type": "object",
+      "properties": {
+        "intelId": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchNumber": { "type": "number" },
+        "round": { "type": "number" },
+        "policeUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetNickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "isMafia": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["intelId", "roomId", "matchNumber", "round", "policeUid", "targetId", "targetNickname", "isMafia", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/userProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player nickname and active room reference for reconnection."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Game room metadata, phase, and settings."
+    },
+    "/roomCodes/{roomCode}": {
+      "schema": { "$ref": "#/entities/RoomCode" },
+      "description": "6-digit room code index mapping to roomId."
+    },
+    "/rooms/{roomId}/players/{uid}": {
+      "schema": { "$ref": "#/entities/PublicPlayer" },
+      "description": "Public player roster in a room without secret roles."
+    },
+    "/rooms/{roomId}/playerSecrets/{uid}": {
+      "schema": { "$ref": "#/entities/PlayerSecret" },
+      "description": "Private player role and team readable only by uid."
+    },
+    "/rooms/{roomId}/policeIntel/{intelId}": {
+      "schema": { "$ref": "#/entities/PoliceIntel" },
+      "description": "Private police investigation findings readable only by the investigating police player."
+    },
+    "/rooms/{roomId}/hostState/{docId}": {
+      "schema": { "$ref": "#/entities/HostRoster" },
+      "description": "Host-only coordinator document for phase resolution."
+    },
+    "/rooms/{roomId}/gameActions/{actionId}": {
+      "schema": { "$ref": "#/entities/GameAction" },
+      "description": "Night abilities and day votes keyed by round_phase_uid."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Public room chat and system announcements."
+    },
+    "/rooms/{roomId}/mafiaMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/MafiaMessage" },
+      "description": "Private Mafia-only chat accessible only to players with mafia role."
+    },
+    "/gameResults/{resultId}": {
+      "schema": { "$ref": "#/entities/GameResult" },
+      "description": "Final game results and full role reveal after match ends."
+    }
+  }
+}
